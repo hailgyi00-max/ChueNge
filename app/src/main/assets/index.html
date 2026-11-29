@@ -5,424 +5,593 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07110d">
-<title>ခြူးငယ်</title>
+<title>ခြူးငယ် V4.0</title>
+
 <style>
 :root{
- --bg:#07110d;--panel:#10231a;--panel2:#193629;
- --fg:#e5f7ed;--muted:#9bb8a8;--accent:#36e58c;
- --border:#294b39;--red:#ff6875;
+--bg:#07110d;
+--panel:#10231a;
+--panel2:#193629;
+--fg:#e5f7ed;
+--muted:#9bb8a8;
+--accent:#36e58c;
+--border:#294b39;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);
- font-family:system-ui,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--panel);
- padding:17px;border-bottom:1px solid var(--border)}
+body{
+margin:0;background:var(--bg);color:var(--fg);
+font-family:Arial,sans-serif;padding-bottom:85px;
+}
+header{
+padding:20px;background:var(--panel);
+border-bottom:1px solid var(--border);
+position:sticky;top:0;z-index:5;
+}
 header h2{margin:0;color:var(--accent)}
-header small,.muted{color:var(--muted)}
-main{max-width:760px;margin:auto;padding:14px 14px 100px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:10;
- display:flex;overflow-x:auto;background:var(--panel);
- border-top:1px solid var(--border)}
-nav button{flex:1;min-width:68px;background:none;color:var(--muted);
- border:0;border-radius:0;padding:11px 4px;font-size:11px}
-nav button.active{color:var(--accent);background:var(--panel2)}
-button{border:0;border-radius:10px;padding:11px 14px;
- background:var(--accent);color:#062014;font-weight:700}
-button.secondary{background:var(--panel2);color:var(--fg)}
-button.danger{background:var(--red);color:#fff}
-input,textarea,select{width:100%;padding:12px;margin:6px 0;
- background:#091810;color:var(--fg);border:1px solid var(--border);
- border-radius:10px;font:inherit}
-textarea{min-height:90px}
-.card{background:var(--panel);border:1px solid var(--border);
- border-radius:15px;padding:15px;margin:12px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row>*{flex:1}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.tile{background:var(--panel);border:1px solid var(--border);
- border-radius:14px;padding:15px;text-align:left;color:var(--fg)}
-.tile b{display:block;color:var(--accent);font-size:17px}
-.page{display:block}.hidden{display:none!important}
-.item{padding:12px 0;border-bottom:1px solid var(--border)}
-.item button{margin:3px}
-.bubble{background:var(--panel2);padding:12px;border-radius:13px;
- margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.me{margin-left:25px;background:#174b32}
-.stat{font-size:27px;color:var(--accent);font-weight:800}
-small{color:var(--muted)}
+header small{color:var(--muted)}
+main{padding:14px}
+.page{display:none}
+.page.active{display:block}
+.card{
+background:var(--panel);padding:16px;
+border:1px solid var(--border);
+border-radius:16px;margin-bottom:14px;
+}
+h2,h3{margin-top:5px}
+p{color:var(--muted)}
+input,textarea,select{
+width:100%;padding:13px;margin:7px 0;
+background:var(--bg);color:var(--fg);
+border:1px solid var(--border);
+border-radius:10px;font-size:15px;
+}
+textarea{min-height:100px}
+button{
+background:var(--panel2);color:var(--fg);
+border:1px solid var(--border);
+padding:11px 14px;border-radius:10px;
+margin:4px 2px;font-size:14px;
+}
+button.primary{background:var(--accent);color:#062014}
+button.danger{background:#682c2c}
+.item{
+padding:12px;background:var(--panel2);
+border-radius:10px;margin:8px 0;
+overflow-wrap:anywhere;
+}
+nav{
+position:fixed;bottom:0;left:0;right:0;
+display:flex;overflow-x:auto;
+background:var(--panel);
+border-top:1px solid var(--border);
+z-index:10;
+}
+nav button{
+flex:1;min-width:65px;
+border:0;border-radius:0;
+font-size:12px;padding:12px 5px;
+}
+nav button.active{color:var(--accent)}
+.preview{max-width:100%;max-height:350px}
+.stat{font-size:25px;color:var(--accent)}
+.hidden{display:none}
 </style>
 </head>
+
 <body>
 
 <header>
- <h2>🌿 ခြူးငယ်</h2>
- <small>Personal Assistant · Offline Edition</small>
+<h2>ခြူးငယ်</h2>
+<small>Personal Assistant · Version 4.0</small>
 </header>
 
 <main>
 
-<section id="home" class="page">
- <div class="card">
-  <h3>မင်္ဂလာပါ 🌱</h3>
-  <p>ခြူးငယ် App မှ ကြိုဆိုပါတယ်။</p>
-  <p id="today" class="muted"></p>
- </div>
- <div class="grid">
-  <div class="card"><div class="stat" id="noteCount">0</div><small>Notes</small></div>
-  <div class="card"><div class="stat" id="taskCount">0</div><small>Tasks</small></div>
-  <div class="card"><div class="stat" id="habitCount">0</div><small>Habits</small></div>
-  <div class="card"><div class="stat" id="doneCount">0</div><small>Completed</small></div>
- </div>
- <h3>Quick Access</h3>
- <div class="grid">
-  <button class="tile" onclick="show('chat')">🌿 <b>Chue Nge AI</b><small>Offline Chat</small></button>
-  <button class="tile" onclick="show('vault')">🔐 <b>Private Vault</b><small>Private files</small></button>
-  <button class="tile" onclick="show('notes')">📝 <b>Notes</b><small>Write & save</small></button>
-  <button class="tile" onclick="show('planner')">📅 <b>Planner</b><small>Daily tasks</small></button>
- </div>
+<!-- HOME -->
+<section id="home" class="page active">
+<div class="card">
+<h2>မင်္ဂလာပါ 👋</h2>
+<p>ခြူးငယ်မှ ကြိုဆိုပါတယ်။</p>
+<div id="clock" class="stat">--:--</div>
+<p id="today"></p>
+</div>
+
+<div class="card">
+<h3>အမြန်ဝင်ရန်</h3>
+<button onclick="showPage('notes')">📝 Notes</button>
+<button onclick="showPage('planner')">📅 Planner</button>
+<button onclick="showPage('vault')">🔐 Vault</button>
+<button onclick="showPage('tools')">🧮 Tools</button>
+</div>
+
+<div class="card">
+<h3>နေ့စဉ်မှတ်ချက်</h3>
+<textarea id="dailyThought" placeholder="ဒီနေ့အတွက် မှတ်ချက်ရေးပါ"></textarea>
+<button class="primary" onclick="saveDaily()">သိမ်းမယ်</button>
+</div>
 </section>
 
-<section id="chat" class="page hidden">
- <h3>🌿 Chue Nge AI</h3>
- <p class="muted">Offline assistant · ကိုယ်တိုင်သင်ပေးနိုင်သည်</p>
- <div id="chatBox" class="card"></div>
- <input id="chatInput" placeholder="မေးခွန်းရေးပါ..."
-  onkeydown="if(event.key==='Enter')sendChat()">
- <div class="row">
-  <button onclick="sendChat()">ပို့မယ်</button>
-  <button class="secondary" onclick="clearChat()">Chat ရှင်းမယ်</button>
- </div>
- <div class="card">
-  <b>AI ကို သင်ပေးရန်</b>
-  <p class="muted">သင်ပေး: မေးခွန်း | အဖြေ</p>
-  <p class="muted">သင်ထားတာပြ — သင်ထားတဲ့အချက်တွေကို ကြည့်ရန်</p>
- </div>
+<!-- AI -->
+<section id="ai" class="page">
+<div class="card">
+<h2>🤖 ခြူးငယ် AI</h2>
+<p>အခြေခံ Offline Assistant</p>
+<div id="chatBox"></div>
+<input id="chatInput" placeholder="မေးချင်တာရေးပါ">
+<button class="primary" onclick="sendChat()">ပို့မယ်</button>
+<button onclick="clearChat()">ရှင်းမယ်</button>
+</div>
 </section>
 
-<section id="notes" class="page hidden">
- <h3>📝 Notes</h3>
- <input id="noteTitle" placeholder="ခေါင်းစဉ်">
- <textarea id="noteBody" placeholder="မှတ်စုရေးပါ..."></textarea>
- <button onclick="addNote()">သိမ်းမယ်</button>
- <input id="noteSearch" placeholder="ရှာဖွေရန်..." oninput="renderNotes()">
- <div id="notesList"></div>
+<!-- NOTES -->
+<section id="notes" class="page">
+<div class="card">
+<h2>📝 Notes</h2>
+<input id="noteTitle" placeholder="ခေါင်းစဉ်">
+<textarea id="noteText" placeholder="မှတ်စုရေးပါ"></textarea>
+<button class="primary" onclick="addNote()">သိမ်းမယ်</button>
+<div id="noteList"></div>
+</div>
 </section>
 
-<section id="planner" class="page hidden">
- <h3>📅 Planner</h3>
- <input id="taskName" placeholder="လုပ်စရာရေးပါ">
- <input id="taskDate" type="date">
- <select id="taskPriority">
-  <option>ပုံမှန်</option>
-  <option>အရေးကြီး</option>
-  <option>အလွန်အရေးကြီး</option>
- </select>
- <button onclick="addTask()">အစီအစဉ်သိမ်းမယ်</button>
- <div id="taskList"></div>
+<!-- PLANNER -->
+<section id="planner" class="page">
+<div class="card">
+<h2>📅 Planner</h2>
+<input id="planDate" type="date">
+<input id="planTitle" placeholder="လုပ်စရာ">
+<button class="primary" onclick="addPlan()">ထည့်မယ်</button>
+<div id="planList"></div>
+</div>
 </section>
 
-<section id="habits" class="page hidden">
- <h3>🌱 Habit Tracker</h3>
- <input id="habitName" placeholder="နေ့စဉ်လုပ်ချင်တဲ့အရာ">
- <button onclick="addHabit()">ထည့်မယ်</button>
- <div id="habitList"></div>
+<!-- HABIT -->
+<section id="habit" class="page">
+<div class="card">
+<h2>🌱 Habit Tracker</h2>
+<input id="habitName" placeholder="နေ့စဉ်အလေ့အကျင့်">
+<button class="primary" onclick="addHabit()">ထည့်မယ်</button>
+<div id="habitList"></div>
+</div>
 </section>
 
-<section id="calendar" class="page hidden">
- <h3>🗓️ Calendar</h3>
- <input type="date" id="calendarDate">
- <div class="card" id="calendarInfo">ရက်စွဲရွေးပါ။</div>
+<!-- VAULT -->
+<section id="vault" class="page">
+<div class="card">
+<h2>🔐 Private Vault V2</h2>
+<p>ဖိုင်များကို Android ဘက်တွင် AES-GCM ဖြင့် စာဝှက်သိမ်းဆည်းသည်။</p>
+
+<div id="vaultSetup">
+<input id="vaultNewPin" type="password"
+inputmode="numeric" maxlength="12"
+placeholder="PIN အသစ် (၄-၁၂ လုံး)">
+<button class="primary" onclick="setupVault()">PIN သတ်မှတ်မယ်</button>
+</div>
+
+<div id="vaultLogin" class="hidden">
+<input id="vaultLoginPin" type="password"
+inputmode="numeric" maxlength="12"
+placeholder="PIN ရိုက်ပါ">
+<button class="primary" onclick="unlockVault()">Unlock</button>
+</div>
+
+<div id="vaultContent" class="hidden">
+<button class="primary" onclick="ChueNge.pickVaultFile()">＋ ဖိုင်ထည့်မယ်</button>
+<button onclick="refreshVault()">Refresh</button>
+<button class="danger" onclick="lockVault()">Lock</button>
+<div id="vaultItems"></div>
+<div id="vaultPreview"></div>
+</div>
+</div>
 </section>
 
-<section id="vault" class="page hidden">
- <h3>🔐 Private Vault</h3>
- <div class="card">
-  <b>အရေးကြီးသော လုံခြုံရေးအသိပေးချက်</b>
-  <p class="muted">ဒီ HTML Version မှာ Vault UI သာ ပါဝင်ပါတယ်။ ဖိုင်တွေကို Gallery ကနေ ဖျောက်ခြင်း၊ Encryption လုပ်ခြင်း မပြီးသေးပါ။ မူရင်းဓာတ်ပုံနဲ့ Video တွေကို မဖျက်ပါနဲ့။</p>
- </div>
- <div class="card">
-  <p>Private Vault အတွက် Android Private Storage နဲ့ Encryption ချိတ်ဆက်ရန် လိုအပ်ပါတယ်။</p>
-  <p class="muted">PIN ထည့်ထားရုံနဲ့ ဖိုင်လုံခြုံပြီလို့ မယူဆပါနဲ့။</p>
- </div>
+<!-- GALLERY -->
+<section id="gallery" class="page">
+<div class="card">
+<h2>🖼 Gallery</h2>
+<input type="file" id="galleryFile" accept="image/*,video/*" multiple>
+<div id="galleryPreview"></div>
+</div>
 </section>
 
-<section id="calculator" class="page hidden">
- <h3>🧮 Calculator</h3>
- <input id="calcInput" placeholder="ဥပမာ 25+35">
- <button onclick="calculate()">တွက်မယ်</button>
- <div id="calcResult" class="card">ရလဒ်</div>
+<!-- MUSIC -->
+<section id="music" class="page">
+<div class="card">
+<h2>🎵 Music Player</h2>
+<input type="file" id="musicFile" accept="audio/*">
+<audio id="audioPlayer" controls style="width:100%"></audio>
+</div>
 </section>
 
-<section id="game" class="page hidden">
- <h3>🎮 Memory Match</h3>
- <p>တူညီတဲ့ Emoji နှစ်ခုကို ရှာပါ။</p>
- <div id="gameBoard" class="grid"></div>
- <button onclick="newGame()">ပြန်စမယ်</button>
- <p id="gameScore"></p>
+<!-- WEATHER -->
+<section id="weather" class="page">
+<div class="card">
+<h2>🌤 Weather</h2>
+<input id="weatherCity" placeholder="မြို့အမည် (ဥပမာ Yangon)">
+<button class="primary" onclick="getWeather()">ရာသီဥတုကြည့်မယ်</button>
+<div id="weatherResult"></div>
+</div>
 </section>
 
-<section id="backup" class="page hidden">
- <h3>💾 Backup & Restore</h3>
- <button onclick="exportData()">Backup ထုတ်မယ်</button>
- <input type="file" id="backupFile" accept=".json">
- <button onclick="importData()">Restore လုပ်မယ်</button>
- <p class="muted">Backup ဖိုင်ကို ကိုယ်ပိုင်လုံခြုံတဲ့နေရာမှာ သိမ်းထားပါ။ Vault ဖိုင်များကို ဒီ Backup ထဲ မထည့်ထားပါ။</p>
+<!-- TOOLS -->
+<section id="tools" class="page">
+<div class="card">
+<h2>🧮 Calculator</h2>
+<input id="calcInput" placeholder="ဥပမာ 25+15*2">
+<button class="primary" onclick="calculate()">တွက်မယ်</button>
+<div id="calcResult" class="stat"></div>
+</div>
+
+<div class="card">
+<h3>Storage Information</h3>
+<button onclick="showStorage()">Storage စစ်မယ်</button>
+<div id="storageInfo"></div>
+</div>
 </section>
 
-<section id="settings" class="page hidden">
- <h3>⚙️ Settings</h3>
- <div class="card">
-  <label>Theme</label>
-  <select id="theme" onchange="changeTheme()">
-   <option value="green">Dark Green</option>
-   <option value="blue">Dark Blue</option>
-   <option value="purple">Dark Purple</option>
-  </select>
- </div>
- <div class="card">
-  <button onclick="showLearned()">AI သင်ခန်းစာများ</button>
-  <div id="learnedList"></div>
- </div>
- <div class="card">
-  <button class="danger" onclick="resetData()">App Data အားလုံးဖျက်ရန်</button>
-  <p class="muted">ဖျက်ပြီးပါက ပြန်ယူမရနိုင်ပါ။ Backup အရင်လုပ်ပါ။</p>
- </div>
+<!-- SETTINGS -->
+<section id="settings" class="page">
+<div class="card">
+<h2>⚙ Settings</h2>
+<label>Theme</label>
+<select id="themeSelect" onchange="changeTheme()">
+<option value="dark">Dark Green</option>
+<option value="blue">Blue</option>
+<option value="light">Light</option>
+</select>
+
+<label>စာလုံးအရွယ်အစား</label>
+<select id="fontSelect" onchange="changeFont()">
+<option value="15">ပုံမှန်</option>
+<option value="17">ကြီး</option>
+<option value="19">ပိုကြီး</option>
+</select>
+
+<button onclick="exportBackup()">Backup ထုတ်မယ်</button>
+<input type="file" id="backupFile" accept=".json">
+<button onclick="importBackup()">Backup ပြန်ထည့်မယ်</button>
+</div>
+
+<div class="card">
+<h3>About</h3>
+<p>ခြူးငယ် Personal App</p>
+<p>Version 4.0</p>
+</div>
 </section>
 
 </main>
 
 <nav>
- <button class="active" onclick="show('home',this)">🏠<br>Home</button>
- <button onclick="show('chat',this)">🤖<br>AI</button>
- <button onclick="show('notes',this)">📝<br>Notes</button>
- <button onclick="show('planner',this)">📅<br>Planner</button>
- <button onclick="show('habits',this)">🌱<br>Habits</button>
- <button onclick="show('settings',this)">⚙️<br>Settings</button>
+<button class="active" onclick="showPage('home',this)">🏠<br>Home</button>
+<button onclick="showPage('ai',this)">🤖<br>AI</button>
+<button onclick="showPage('notes',this)">📝<br>Notes</button>
+<button onclick="showPage('planner',this)">📅<br>Plan</button>
+<button onclick="showPage('habit',this)">🌱<br>Habit</button>
+<button onclick="showPage('vault',this)">🔐<br>Vault</button>
+<button onclick="showPage('gallery',this)">🖼<br>Gallery</button>
+<button onclick="showPage('music',this)">🎵<br>Music</button>
+<button onclick="showPage('weather',this)">🌤<br>Weather</button>
+<button onclick="showPage('tools',this)">🧮<br>Tools</button>
+<button onclick="showPage('settings',this)">⚙<br>Settings</button>
 </nav>
 
 <script>
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const $ = id => document.getElementById(id);
 
-let notes=load('cn_notes',[]);
-let tasks=load('cn_tasks',[]);
-let habits=load('cn_habits',[]);
-let learned=load('cn_learned',{});
-let history=load('cn_history',[]);
-
-function show(id,btn){
- document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
- document.getElementById(id).classList.remove('hidden');
- document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
  if(btn)btn.classList.add('active');
- refresh();
+ if(id==='vault')initVault();
 }
-function refresh(){
- document.getElementById('noteCount').textContent=notes.length;
- document.getElementById('taskCount').textContent=tasks.length;
- document.getElementById('habitCount').textContent=habits.length;
- document.getElementById('doneCount').textContent=tasks.filter(x=>x.done).length;
- renderNotes();renderTasks();renderHabits();
+
+function tick(){
+ const d=new Date();
+ $('clock').textContent=d.toLocaleTimeString();
+ $('today').textContent=d.toLocaleDateString();
+}
+setInterval(tick,1000);tick();
+
+/* DAILY NOTE */
+function saveDaily(){
+ localStorage.setItem('dailyThought',$('dailyThought').value);
+ alert('သိမ်းပြီးပါပြီ');
+}
+$('dailyThought').value=localStorage.getItem('dailyThought')||'';
+
+/* NOTES */
+let notes=JSON.parse(localStorage.getItem('notes')||'[]');
+
+function drawNotes(){
+ $('noteList').replaceChildren();
+ notes.forEach((n,i)=>{
+  const d=document.createElement('div');d.className='item';
+  const h=document.createElement('b');h.textContent=n.title;
+  const p=document.createElement('p');p.textContent=n.text;
+  const b=document.createElement('button');b.textContent='ဖျက်မယ်';
+  b.onclick=()=>{notes.splice(i,1);saveNotes();};
+  d.append(h,p,b);$('noteList').append(d);
+ });
+}
+function saveNotes(){
+ localStorage.setItem('notes',JSON.stringify(notes));drawNotes();
 }
 function addNote(){
- let title=document.getElementById('noteTitle').value.trim();
- let body=document.getElementById('noteBody').value.trim();
- if(!title&&!body)return alert('မှတ်စုရေးပေးပါ။');
- notes.unshift({id:Date.now(),title,body,date:new Date().toLocaleString()});
- save('cn_notes',notes);
- document.getElementById('noteTitle').value='';
- document.getElementById('noteBody').value='';
- refresh();
+ if(!$('noteText').value.trim())return;
+ notes.unshift({title:$('noteTitle').value||'မှတ်စု',text:$('noteText').value});
+ $('noteTitle').value='';$('noteText').value='';saveNotes();
 }
-function renderNotes(){
- let box=document.getElementById('notesList');if(!box)return;
- box.innerHTML='';
- let s=(document.getElementById('noteSearch')?.value||'').toLowerCase();
- notes.filter(n=>(n.title+n.body).toLowerCase().includes(s)).forEach(n=>{
-  let d=document.createElement('div');d.className='card';
-  let h=document.createElement('b');h.textContent=n.title||'ခေါင်းစဉ်မရှိ';
-  let p=document.createElement('p');p.textContent=n.body;
-  let date=document.createElement('small');date.textContent=n.date;
-  let del=document.createElement('button');del.className='danger';del.textContent='ဖျက်';
-  del.onclick=()=>{notes=notes.filter(x=>x.id!==n.id);save('cn_notes',notes);refresh()};
-  d.append(h,p,date,document.createElement('br'),del);box.append(d);
+drawNotes();
+
+/* PLANNER */
+let plans=JSON.parse(localStorage.getItem('plans')||'[]');
+function drawPlans(){
+ $('planList').replaceChildren();
+ plans.forEach((p,i)=>{
+  const d=document.createElement('div');d.className='item';
+  d.textContent=p.date+' — '+p.title;
+  const b=document.createElement('button');b.textContent='ပြီးပြီ / ဖျက်မယ်';
+  b.onclick=()=>{plans.splice(i,1);savePlans();};
+  d.append(b);$('planList').append(d);
  });
 }
-function addTask(){
- let name=document.getElementById('taskName').value.trim();if(!name)return;
- tasks.push({id:Date.now(),name,date:document.getElementById('taskDate').value,
- priority:document.getElementById('taskPriority').value,done:false});
- save('cn_tasks',tasks);document.getElementById('taskName').value='';refresh();
+function savePlans(){localStorage.setItem('plans',JSON.stringify(plans));drawPlans();}
+function addPlan(){
+ if(!$('planTitle').value.trim())return;
+ plans.push({date:$('planDate').value,title:$('planTitle').value});
+ $('planTitle').value='';savePlans();
 }
-function renderTasks(){
- let box=document.getElementById('taskList');if(!box)return;box.innerHTML='';
- tasks.forEach(t=>{
-  let d=document.createElement('div');d.className='item';
-  let p=document.createElement('p');
-  p.textContent=(t.done?'✓ ':'')+t.name+' · '+t.priority+' · '+(t.date||'ရက်မသတ်မှတ်');
-  let done=document.createElement('button');done.textContent=t.done?'ပြန်လုပ်မယ်':'ပြီးပြီ';
-  done.onclick=()=>{t.done=!t.done;save('cn_tasks',tasks);refresh()};
-  let del=document.createElement('button');del.className='danger';del.textContent='ဖျက်';
-  del.onclick=()=>{tasks=tasks.filter(x=>x.id!==t.id);save('cn_tasks',tasks);refresh()};
-  d.append(p,done,del);box.append(d);
+drawPlans();
+
+/* HABIT */
+let habits=JSON.parse(localStorage.getItem('habits')||'[]');
+function drawHabits(){
+ $('habitList').replaceChildren();
+ habits.forEach((h,i)=>{
+  const d=document.createElement('div');d.className='item';
+  const label=document.createElement('label');
+  const c=document.createElement('input');c.type='checkbox';c.checked=h.done;
+  c.style.width='auto';
+  c.onchange=()=>{habits[i].done=c.checked;saveHabits();};
+  label.append(c,document.createTextNode(' '+h.name));
+  const b=document.createElement('button');b.textContent='ဖျက်';
+  b.onclick=()=>{habits.splice(i,1);saveHabits();};
+  d.append(label,b);$('habitList').append(d);
  });
 }
+function saveHabits(){localStorage.setItem('habits',JSON.stringify(habits));drawHabits();}
 function addHabit(){
- let name=document.getElementById('habitName').value.trim();if(!name)return;
- habits.push({id:Date.now(),name,done:false});
- save('cn_habits',habits);document.getElementById('habitName').value='';refresh();
+ if(!$('habitName').value.trim())return;
+ habits.push({name:$('habitName').value,done:false});
+ $('habitName').value='';saveHabits();
 }
-function renderHabits(){
- let box=document.getElementById('habitList');if(!box)return;box.innerHTML='';
- habits.forEach(h=>{
-  let d=document.createElement('div');d.className='item';
-  let p=document.createElement('span');p.textContent=(h.done?'✓ ':'')+h.name;
-  let b=document.createElement('button');b.textContent=h.done?'ပြန်လုပ်':'ပြီးပြီ';
-  b.onclick=()=>{h.done=!h.done;save('cn_habits',habits);refresh()};
-  let del=document.createElement('button');del.className='danger';del.textContent='ဖျက်';
-  del.onclick=()=>{habits=habits.filter(x=>x.id!==h.id);save('cn_habits',habits);refresh()};
-  d.append(p,b,del);box.append(d);
- });
-}
-function addMessage(text,cls){
- let d=document.createElement('div');d.className='bubble '+(cls||'');
- d.textContent=text;document.getElementById('chatBox').append(d);
-}
+drawHabits();
+
+/* OFFLINE BASIC AI */
 function sendChat(){
- let input=document.getElementById('chatInput');
- let v=input.value.trim();if(!v)return;
- let q=v.toLowerCase().normalize('NFC'),a='';
- if(q.startsWith('သင်ပေး:')){
-  let data=v.substring(6).split('|');
-  let key=(data[0]||'').trim().toLowerCase();
-  let reply=data.slice(1).join('|').trim();
-  if(key&&reply){learned[key]=reply;save('cn_learned',learned);a='သင်ယူပြီးပါပြီ။ 🌱'}
-  else a='သင်ပေး: မေးခွန်း | အဖြေ လို့ရေးပါ။';
- }
- else if(learned[q])a=learned[q];
- else if(/မင်္ဂလာပါ|ဟယ်လို|hello|^hi$/.test(q))a='မင်္ဂလာပါ။ 🌿 Chue Nge AI ပါ။ ဘာကူညီပေးရမလဲ။';
- else if(/နာမည်|ဘယ်သူလဲ/.test(q))a='ကျွန်မက ခြူးငယ် App ထဲက Chue Nge AI ပါ။ 💚';
- else if(/နေကောင်း/.test(q))a='အဆင်ပြေပါတယ်။ မင်းရော ဘယ်လိုနေလဲ။ 😊';
- else if(/အချိန်|နာရီ/.test(q))a='အခုအချိန် '+new Date().toLocaleTimeString();
- else if(/နေ့စွဲ|ဒီနေ့ဘယ်နေ့/.test(q))a='ဒီနေ့ '+new Date().toLocaleDateString();
- else if(/မှတ်စု/.test(q))a='မှတ်စု '+notes.length+' ခု ရှိပါတယ်။';
- else if(/လုပ်စရာ|planner/.test(q))a='လုပ်စရာ '+tasks.length+' ခု ရှိပါတယ်။';
- else if(/သင်ထားတာပြ/.test(q))a=Object.keys(learned).join('\n')||'သင်ပေးထားတာ မရှိသေးပါ။';
- else if(/ကျေးဇူး|thanks/.test(q))a='ရပါတယ်။ ကူညီပေးရတာ ဝမ်းသာပါတယ်။ 🌸';
- else if(/ပျင်း/.test(q))a='Memory Game လေး ကစားကြည့်ပါလား။ 🎮';
- else if(/ကူညီ|help/.test(q))a='သင်ပေး: မေးခွန်း | အဖြေ လို့ရေးပြီး သင်ပေးနိုင်ပါတယ်။';
- else a='ဒီမေးခွန်းကို မသိသေးပါဘူး။ သင်ပေးချင်ရင် — သင်ပေး: '+v+' | အဖြေ';
- addMessage(v,'me');addMessage('🌿 Chue Nge AI\n'+a);
- history.push({q:v,a});save('cn_history',history);
- input.value='';document.getElementById('chatBox').scrollTop=999999;
+ const q=$('chatInput').value.trim();if(!q)return;
+ const box=$('chatBox');
+ const user=document.createElement('div');user.className='item';user.textContent='You: '+q;
+ box.append(user);
+ let answer='ဒီမေးခွန်းကို အခု Offline AI က မသိသေးပါဘူး။';
+ const t=q.toLowerCase();
+ if(t.includes('မင်္ဂလာ')||t.includes('hello')||t.includes('ဟိုင်း'))answer='မင်္ဂလာပါ။ ဘာကူညီပေးရမလဲ။';
+ else if(t.includes('နာမည်'))answer='ကျွန်တော်က ခြူးငယ်ပါ။';
+ else if(t.includes('အချိန်'))answer='အခုအချိန်က '+new Date().toLocaleTimeString()+' ပါ။';
+ else if(t.includes('နေ့စွဲ'))answer='ဒီနေ့က '+new Date().toLocaleDateString()+' ပါ။';
+ const bot=document.createElement('div');bot.className='item';bot.textContent='ခြူးငယ်: '+answer;
+ box.append(bot);$('chatInput').value='';
 }
-function clearChat(){
- if(confirm('Chat မှတ်တမ်းဖျက်မလား?')){
- history=[];save('cn_history',history);
- document.getElementById('chatBox').innerHTML='';
- }
+function clearChat(){$('chatBox').replaceChildren();}
+
+/* VAULT */
+function initVault(){
+ if(!window.ChueNge)return;
+ const exists=ChueNge.hasVaultPin();
+ $('vaultSetup').style.display=exists?'none':'block';
+ $('vaultLogin').style.display=exists?'block':'none';
+ $('vaultContent').style.display='none';
 }
-function showLearned(){
- let box=document.getElementById('learnedList');box.innerHTML='';
- Object.entries(learned).forEach(([q,a])=>{
-  let d=document.createElement('div');d.className='item';
-  let p=document.createElement('p');p.textContent=q+' → '+a;
-  let b=document.createElement('button');b.className='danger';b.textContent='ဖျက်';
-  b.onclick=()=>{delete learned[q];save('cn_learned',learned);showLearned()};
-  d.append(p,b);box.append(d);
+function setupVault(){
+ const pin=$('vaultNewPin').value;
+ if(!/^[0-9]{4,12}$/.test(pin)){alert('PIN ၄ လုံးမှ ၁၂ လုံးအထိ ထည့်ပါ');return;}
+ if(ChueNge.setVaultPin(pin)){
+  $('vaultNewPin').value='';openVaultUI();
+ }else alert('PIN သတ်မှတ်မရပါ');
+}
+function unlockVault(){
+ if(ChueNge.unlockVault($('vaultLoginPin').value)){
+  $('vaultLoginPin').value='';openVaultUI();
+ }else alert('PIN မှားနေပါတယ်');
+}
+function openVaultUI(){
+ $('vaultSetup').style.display='none';
+ $('vaultLogin').style.display='none';
+ $('vaultContent').style.display='block';
+ $('vaultStatus').textContent='Vault ဖွင့်ထားသည်';
+ refreshVault();
+}
+function lockVault(){
+ ChueNge.lockVault();
+ $('vaultContent').style.display='none';
+ $('vaultLogin').style.display='block';
+ $('vaultStatus').textContent='Vault ပိတ်ထားသည်';
+ $('vaultPreview').replaceChildren();
+}
+function refreshVault(){
+ const list=JSON.parse(ChueNge.getVaultItems()||'[]');
+ const box=$('vaultItems');box.replaceChildren();
+ list.forEach(item=>{
+  const d=document.createElement('div');d.className='item';
+  const name=document.createElement('b');name.textContent=item.name;
+  const view=document.createElement('button');view.textContent='ကြည့်မယ်';
+  view.onclick=()=>previewVault(item.id);
+  const del=document.createElement('button');del.textContent='ဖျက်မယ်';
+  del.onclick=()=>{
+   if(confirm('ဖျက်မှာ သေချာပါသလား?')){
+    if(ChueNge.deleteVaultItem(item.id))refreshVault();
+    else alert('ဖျက်မရပါ');
+   }
+  };
+  d.append(name,view,del);box.append(d);
  });
 }
-function calculate(){
- let s=document.getElementById('calcInput').value.trim();
- if(!/^[0-9+\-*/(). %]+$/.test(s))return alert('ဂဏန်းနဲ့ သင်္ချာသင်္ကေတပဲ ထည့်ပါ။');
- try{
-  let result=Function('"use strict";return ('+s+')')();
-  if(!Number.isFinite(result))throw Error();
-  document.getElementById('calcResult').textContent='ရလဒ်: '+result;
- }catch(e){document.getElementById('calcResult').textContent='တွက်ချက်လို့မရပါ။'}
+function previewVault(id){
+ const raw=ChueNge.previewVaultItem(id);
+ if(!raw){alert('ဖိုင်ဖွင့်မရပါ');return;}
+ const f=JSON.parse(raw);
+ const box=$('vaultPreview');box.replaceChildren();
+ const src='data:'+f.mime+';base64,'+f.data;
+ let el;
+ if(f.mime.startsWith('image/')){
+  el=document.createElement('img');el.className='preview';
+ }else if(f.mime.startsWith('video/')){
+  el=document.createElement('video');el.controls=true;el.className='preview';
+ }else{
+  el=document.createElement('a');el.textContent='ဖိုင်ဖွင့်ရန်';el.download='vault-file';
+ }
+ el.src=src;box.append(el);
 }
-function exportData(){
- let data={notes,tasks,habits,learned,history};
- let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
- let url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='ChueNge-Backup.json';a.click();
+function vaultImported(ok){
+ if(ok){alert('Vault ထဲသိမ်းပြီးပါပြီ');refreshVault();}
+ else alert('ဖိုင်သိမ်းမရပါ');
+}
+
+/* GALLERY */
+$('galleryFile').addEventListener('change',e=>{
+ const box=$('galleryPreview');box.replaceChildren();
+ [...e.target.files].forEach(file=>{
+  const url=URL.createObjectURL(file);
+  let el;
+  if(file.type.startsWith('image/')){
+   el=document.createElement('img');el.src=url;el.className='preview';
+  }else if(file.type.startsWith('video/')){
+   el=document.createElement('video');el.src=url;el.controls=true;el.className='preview';
+  }else return;
+  box.append(el);
+ });
+});
+
+/* MUSIC */
+$('musicFile').addEventListener('change',e=>{
+ const file=e.target.files[0];if(!file)return;
+ $('audioPlayer').src=URL.createObjectURL(file);
+});
+
+/* WEATHER */
+async function getWeather(){
+ const city=$('weatherCity').value.trim();
+ if(!city){alert('မြို့အမည်ထည့်ပါ');return;}
+ $('weatherResult').textContent='ရှာဖွေနေသည်...';
+ try{
+  const geo=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=en&format=json');
+  const g=await geo.json();
+  if(!g.results||!g.results.length)throw Error('မြို့မတွေ့ပါ');
+  const place=g.results[0];
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m');
+  const w=await r.json();
+  $('weatherResult').textContent=place.name+' — '+w.current.temperature_2m+'°C · စိုထိုင်းဆ '+w.current.relative_humidity_2m+'% · လေ '+w.current.wind_speed_10m+' km/h';
+ }catch(e){$('weatherResult').textContent='ရာသီဥတု ရယူမရပါ။ Internet စစ်ဆေးပါ။';}
+}
+
+/* CALCULATOR - basic arithmetic parser */
+function calculate(){
+ const s=$('calcInput').value.replace(/\s/g,'');
+ if(!/^[0-9+\-*/().]+$/.test(s)){ $('calcResult').textContent='မမှန်ကန်သော တွက်ချက်မှု';return;}
+ try{
+  const tokens=s.match(/\d*\.?\d+|[()+\-*/]/g);
+  if(!tokens||tokens.join('')!==s)throw Error();
+  let i=0;
+  function factor(){
+   if(tokens[i]==='-'){i++;return -factor();}
+   if(tokens[i]==='+'){i++;return factor();}
+   if(tokens[i]==='('){i++;let v=expr();if(tokens[i++]!==')')throw Error();return v;}
+   const n=Number(tokens[i++]);if(!Number.isFinite(n))throw Error();return n;
+  }
+  function term(){
+   let v=factor();
+   while(tokens[i]==='*'||tokens[i]==='/'){
+    const op=tokens[i++],n=factor();
+    v=op==='*'?v*n:v/n;
+   }
+   return v;
+  }
+  function expr(){
+   let v=term();
+   while(tokens[i]==='+'||tokens[i]==='-'){
+    const op=tokens[i++],n=term();
+    v=op==='+'?v+n:v-n;
+   }
+   return v;
+  }
+  const result=expr();
+  if(i!==tokens.length||!Number.isFinite(result))throw Error();
+  $('calcResult').textContent=result;
+ }catch(e){$('calcResult').textContent='တွက်ချက်မှု မှားနေပါတယ်';}
+}
+
+/* STORAGE */
+function showStorage(){
+ if(!window.ChueNge){$('storageInfo').textContent='Android App မှာသာ ရနိုင်သည်';return;}
+ const s=ChueNge.getStorageInfo().split('|');
+ $('storageInfo').textContent='စုစုပေါင်း '+s[0]+' MB · လွတ်နေသည် '+s[1]+' MB';
+}
+
+/* SETTINGS */
+function changeTheme(){
+ const v=$('themeSelect').value;
+ if(v==='blue'){
+  document.documentElement.style.setProperty('--bg','#07101d');
+  document.documentElement.style.setProperty('--panel','#102238');
+  document.documentElement.style.setProperty('--panel2','#193653');
+  document.documentElement.style.setProperty('--accent','#55b8ff');
+ }else if(v==='light'){
+  document.documentElement.style.setProperty('--bg','#edf5ef');
+  document.documentElement.style.setProperty('--panel','#ffffff');
+  document.documentElement.style.setProperty('--panel2','#dcebe1');
+  document.documentElement.style.setProperty('--fg','#10251a');
+  document.documentElement.style.setProperty('--accent','#159957');
+ }else{
+  document.documentElement.style.setProperty('--bg','#07110d');
+  document.documentElement.style.setProperty('--panel','#10231a');
+  document.documentElement.style.setProperty('--panel2','#193629');
+  document.documentElement.style.setProperty('--fg','#e5f7ed');
+  document.documentElement.style.setProperty('--accent','#36e58c');
+ }
+}
+function changeFont(){
+ document.body.style.fontSize=$('fontSelect').value+'px';
+}
+
+/* BACKUP */
+function exportBackup(){
+ const data={
+  notes,plans,habits,
+  dailyThought:localStorage.getItem('dailyThought')||''
+ };
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download='ChueNge-Backup.json';a.click();
  URL.revokeObjectURL(url);
 }
-function importData(){
- let file=document.getElementById('backupFile').files[0];if(!file)return alert('Backup ဖိုင်ရွေးပါ။');
- let reader=new FileReader();
+function importBackup(){
+ const file=$('backupFile').files[0];if(!file)return alert('Backup ဖိုင်ရွေးပါ');
+ const reader=new FileReader();
  reader.onload=()=>{
   try{
-   let d=JSON.parse(reader.result);
-   if(!d||typeof d!=='object')throw Error();
-   notes=Array.isArray(d.notes)?d.notes:[];
-   tasks=Array.isArray(d.tasks)?d.tasks:[];
-   habits=Array.isArray(d.habits)?d.habits:[];
-   learned=d.learned&&typeof d.learned==='object'?d.learned:{};
-   history=Array.isArray(d.history)?d.history:[];
-   save('cn_notes',notes);save('cn_tasks',tasks);
-   save('cn_habits',habits);save('cn_learned',learned);
-   save('cn_history',history);refresh();alert('Restore အောင်မြင်ပါပြီ။');
-  }catch(e){alert('Backup ဖိုင်မှားနေပါတယ်။')}
+   const d=JSON.parse(reader.result);
+   if(!confirm('Backup ပြန်ထည့်မှာ သေချာပါသလား?'))return;
+   if(Array.isArray(d.notes))localStorage.setItem('notes',JSON.stringify(d.notes));
+   if(Array.isArray(d.plans))localStorage.setItem('plans',JSON.stringify(d.plans));
+   if(Array.isArray(d.habits))localStorage.setItem('habits',JSON.stringify(d.habits));
+   localStorage.setItem('dailyThought',d.dailyThought||'');
+   alert('Backup ပြန်ထည့်ပြီးပါပြီ');
+   location.reload();
+  }catch(e){alert('Backup ဖိုင်မမှန်ပါ');}
  };
  reader.readAsText(file);
 }
-function changeTheme(){
- let themes={
- green:['#07110d','#10231a','#e5f7ed','#36e58c'],
- blue:['#07101b','#10243a','#e5f1ff','#48a9ff'],
- purple:['#120b1c','#29173a','#f4eaff','#c18aff']
- };
- let t=themes[document.getElementById('theme').value];
- document.documentElement.style.setProperty('--bg',t[0]);
- document.documentElement.style.setProperty('--panel',t[1]);
- document.documentElement.style.setProperty('--fg',t[2]);
- document.documentElement.style.setProperty('--accent',t[3]);
- localStorage.setItem('cn_theme',document.getElementById('theme').value);
-}
-function resetData(){
- if(!confirm('App data အားလုံးဖျက်မှာ သေချာလား?'))return;
- ['cn_notes','cn_tasks','cn_habits','cn_learned','cn_history'].forEach(k=>localStorage.removeItem(k));
- location.reload();
-}
-let cards=[],first=null,locked=false,matches=0;
-function newGame(){
- let icons=['🌸','🌿','⭐','🌙','🍀','💎','🌻','🦋'];
- cards=[...icons,...icons].sort(()=>Math.random()-.5);
- first=null;locked=false;matches=0;
- document.getElementById('gameScore').textContent='တူညီသောအတွဲ: 0 / 8';
- let board=document.getElementById('gameBoard');board.innerHTML='';
- cards.forEach((v)=>{
-  let b=document.createElement('button');b.className='secondary';
-  b.textContent='❔';b.style.minHeight='65px';
-  b.onclick=()=>{
-   if(locked||b.dataset.done||b===first?.b)return;
-   b.textContent=v;
-   if(!first)first={b,v};
-   else{
-    if(first.v===v){
-     first.b.dataset.done='1';b.dataset.done='1';first=null;
-     matches++;document.getElementById('gameScore').textContent='တူညီသောအတွဲ: '+matches+' / 8';
-    }else{
-     let old=first.b;first=null;locked=true;
-     setTimeout(()=>{old.textContent='❔';b.textContent='❔';locked=false},750);
-    }
-   }
-  };
-  board.append(b);
- });
-}
-document.getElementById('today').textContent=new Date().toLocaleDateString();
-document.getElementById('calendarDate').addEventListener('change',e=>{
- let date=e.target.value;
- let found=tasks.filter(t=>t.date===date);
- let info=document.getElementById('calendarInfo');
- info.textContent=found.length?found.map(t=>t.name+' · '+t.priority).join('\n'):'အစီအစဉ်မရှိသေးပါ။';
- info.style.whiteSpace='pre-wrap';
-});
-let savedTheme=localStorage.getItem('cn_theme');
-if(savedTheme){document.getElementById('theme').value=savedTheme;changeTheme()}
-refresh();newGame();
 </script>
 </body>
 </html>
