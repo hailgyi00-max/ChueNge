@@ -1,4 +1,3 @@
-
 package com.chuenge.app;
 
 import android.app.Activity;
