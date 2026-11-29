@@ -1,42 +1,428 @@
-<!DOCTYPE html><html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ခြူးငယ်</title>  <style>  
-:root{--bg:#07110d;--panel:#10231a;--fg:#e5f7ed;--muted:#9bb8a8;--accent:#36e58c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,'Noto Sans Myanmar',sans-serif}header{padding:18px;background:linear-gradient(135deg,#0a2619,#06110c);border-bottom:1px solid #1b4933;position:sticky;top:0;z-index:2}header h1{margin:0;font-size:22px}header small{color:var(--muted)}nav{display:flex;overflow:auto;gap:8px;padding:10px;position:sticky;top:70px;background:var(--bg);z-index:1}button,.tab{background:var(--panel);color:var(--fg);border:1px solid #24533a;border-radius:12px;padding:10px 13px;font:inherit;cursor:pointer}button.primary{background:var(--accent);color:#062013;border:0;font-weight:bold}.tab.active{border-color:var(--accent);color:var(--accent)}main{padding:12px;max-width:850px;margin:auto}.section{display:none}.section.active{display:block}.card{background:var(--panel);border:1px solid #214733;border-radius:16px;padding:14px;margin:10px 0}input,textarea,select{width:100%;padding:11px;margin:7px 0;background:#06150e;color:var(--fg);border:1px solid #2a6042;border-radius:10px;font:inherit}textarea{min-height:100px}li{padding:7px 0;border-bottom:1px solid #234332}.muted{color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.item{display:flex;align-items:center;justify-content:space-between;gap:8px}.chat{min-height:180px;max-height:350px;overflow:auto}.bubble{padding:10px;margin:8px;border-radius:12px;background:#193b29}.bubble.me{background:#214c36;text-align:right}.tile{font-size:30px;padding:15px;text-align:center}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.hide{display:none}.small{font-size:12px}.danger{color:#ffc5b7}.filelist{word-break:break-word}  
-</style></head><body><header><h1>🌿 ခြူးငယ်</h1><small>ကိုယ်ပိုင် Offline Workspace · v2.0</small></header>  <nav id="nav"></nav><main>  
-<section id="home" class="section active"><div class="card"><h2>မင်္ဂလာပါ 🌱</h2><p>ခြူးငယ် v2.0 — မှတ်စု၊ Planner၊ Files နဲ့ Tools များကို တစ်နေရာတည်းမှာ အသုံးပြုပါ။</p><div class="row"><button onclick="show('notes')">📝 Notes</button><button onclick="show('planner')">📅 Planner</button><button onclick="show('files')">📁 Files</button></div></div><div class="card"><h3>သိမ်းဆည်းထားသော</h3><p id="stats" class="muted"></p></div></section>  
-<section id="notes" class="section"><div class="card"><h2>📝 Notes</h2><input id="noteTitle" placeholder="ခေါင်းစဉ်"><textarea id="noteBody" placeholder="မှတ်စုရေးရန်..."></textarea><button class="primary" onclick="saveNote()">သိမ်းမည်</button><div id="noteList"></div></div></section>  
-<section id="planner" class="section"><div class="card"><h2>📅 Planner</h2><input id="taskDate" type="date"><input id="taskText" placeholder="လုပ်စရာ..."><button class="primary" onclick="addTask()">ထည့်မည်</button><div id="taskList"></div><p class="muted small">Reminder Notification အတွက် Android နဲ့ ထပ်မံချိတ်ဆက်ရန် လိုပါသေးသည်။</p></div></section>  
-<section id="files" class="section"><div class="card"><h2>📁 File Manager</h2><input type="file" id="filePicker" multiple><div id="fileList" class="filelist"></div><p class="muted small">ဒီနေရာတွင် ရွေးထားသောဖိုင်များကို လက်ရှိ session အတွင်းစာရင်းပြုလုပ်ထားသည်။ File storage permission/native file access သီးသန့် implementation မပြီးသေးပါ။</p></div></section>  
-<section id="vault" class="section"><div class="card"><h2>🔐 Private Vault Demo</h2><p class="danger">Demo Lock ဖြစ်သည်။ အရေးကြီး/လျှို့ဝှက်ဖိုင်များအတွက် အမှန်တကယ် encryption မရှိသေးပါ။</p><input id="pin" type="password" inputmode="numeric" placeholder="PIN (4–8 digits)"><button onclick="setPin()">PIN သတ်မှတ်/ပြောင်း</button><button onclick="unlock()">ဖွင့်မည်</button><div id="vaultArea" class="hide"><input type="file" id="vaultFiles" accept="video/*,image/*" multiple><div id="vaultList"></div><button onclick="lockVault()">Lock</button></div></div></section>  
-<section id="theme" class="section"><div class="card"><h2>🎨 Theme</h2><select id="themePick" onchange="theme(this.value)"><option value="green">Green</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="black">Black</option></select></div></section>  
-<section id="backup" class="section"><div class="card"><h2>💾 Backup & Restore</h2><button class="primary" onclick="backup()">Backup JSON ထုတ်မည်</button><p>Backup ထဲတွင် Notes၊ Planner၊ Theme ပါဝင်သည်။ Video/ဖိုင်များ မပါဝင်ပါ။</p><input type="file" accept=".json,application/json" onchange="restore(this.files[0])"><p class="muted small">Restore သည် လက်ရှိ Notes/Planner ကို backup ထဲမှ data ဖြင့် အစားထိုးမည်။</p></div></section>  
-<section id="calc" class="section"><div class="card"><h2>🧮 Calculator</h2><input id="calcIn" placeholder="ဥပမာ 12*(3+4)" inputmode="decimal"><button onclick="calculate()">တွက်မည်</button><div id="calcOut"></div><p class="muted small">အခြေခံဂဏန်းနှင့် + − × ÷ parentheses သာ လက်ခံသည်။</p></div></section>  
-<section id="game" class="section"><div class="card"><h2>🎮 Memory Match</h2><p id="gameMsg">ကတ်တွေကို အတွဲတူအောင် ရွေးပါ။</p><div id="tiles" class="tiles"></div><button onclick="newGame()">ပြန်စမည်</button></div></section>  
-<section id="music" class="section"><div class="card"><h2>🎵 Music Picker</h2><input type="file" accept="audio/*" id="musicPick"><audio id="audio" controls></audio><p class="muted small">ရွေးထားသော သီချင်းကို ဒီ session အတွင်း ဖွင့်နိုင်သည်။ Background playback/playlist အတွက် native integration လိုပါသည်။</p></div></section>  
-<section id="chat" class="section"><div class="card"><h2>👧🏻 ခြူးငယ် Chat</h2><p class="muted small">Offline chat demo — တကယ့် AI/API မချိတ်ထားသေးပါ။</p><div class="chat" id="chatBox"></div><input id="chatIn" placeholder="ခြူးငယ်ကို စာရေးပါ..."><button class="primary" onclick="sendChat()">ပို့မည်</button><button onclick="newChat()">Chat အသစ်</button><select id="style"><option>Friendly</option><option>Study helper</option><option>Short replies</option></select></div></section>  
-<section id="settings" class="section"><div class="card"><h2>⚙️ Settings</h2><select id="lang"><option>မြန်မာ</option><option>English</option><option>ไทย</option><option>中文</option><option>Español</option></select><p class="muted small">ဘာသာစကားရွေးချယ်မှု UI ထဲမှာ စာရင်းအဖြစ်ပါဝင်သည်။ Full translation coverage ဆက်လုပ်ရန်လိုပါသည်။</p><button onclick="show('backup')">Backup & Restore</button></div></section>  
-</main>  
-<script>  
-const sections=['home','notes','planner','files','vault','theme','backup','calc','game','music','chat','settings'];const names=['🏠 Home','📝 Notes','📅 Planner','📁 Files','🔐 Vault','🎨 Theme','💾 Backup','🧮 Calc','🎮 Game','🎵 Music','👧🏻 ခြူးငယ်','⚙️ Settings'];let notes=JSON.parse(localStorage.notes||'[]'),tasks=JSON.parse(localStorage.tasks||'[]'),chatHistory=[];  
-document.getElementById('nav').innerHTML=sections.map((s,i)=>`<button class="tab" onclick="show('${s}')">${names[i]}</button>`).join('');  
-function show(s){sections.forEach(x=>document.getElementById(x).classList.toggle('active',x===s));document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',sections[i]===s));refresh();window.scrollTo(0,0)}  
-function refresh(){document.getElementById('stats').textContent=`Notes ${notes.length} ခု · Tasks ${tasks.length} ခု`;document.getElementById('noteList').innerHTML=notes.map((n,i)=>`<div class="card"><b>${esc(n.title)}</b><p>${esc(n.body)}</p><button onclick="editNote(${i})">ပြင်</button><button onclick="delNote(${i})">ဖျက်</button></div>`).join('');document.getElementById('taskList').innerHTML=tasks.map((t,i)=>`<div class="item"><span>${esc(t.date)} · ${esc(t.text)}</span><button onclick="delTask(${i})">ဖျက်</button></div>`).join('')}  
-function esc(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}  
-function saveNote(){let t=document.getElementById('noteTitle').value,b=document.getElementById('noteBody').value;if(!t&&!b)return;notes.unshift({title:t,body:b});localStorage.notes=JSON.stringify(notes);document.getElementById('noteTitle').value='';document.getElementById('noteBody').value='';refresh()}  
-function editNote(i){let t=prompt('ခေါင်းစဉ်',notes[i].title);if(t===null)return;let b=prompt('မှတ်စု',notes[i].body);if(b===null)return;notes[i]={title:t,body:b};localStorage.notes=JSON.stringify(notes);refresh()}  
-function delNote(i){if(confirm('ဖျက်မလား?')){notes.splice(i,1);localStorage.notes=JSON.stringify(notes);refresh()}}  
-function addTask(){let d=document.getElementById('taskDate').value,t=document.getElementById('taskText').value;if(!t)return;tasks.push({date:d,text:t});localStorage.tasks=JSON.stringify(tasks);document.getElementById('taskText').value='';refresh()}  
-function delTask(i){tasks.splice(i,1);localStorage.tasks=JSON.stringify(tasks);refresh()}  
-document.getElementById('filePicker').onchange=e=>document.getElementById('fileList').innerHTML=[...e.target.files].map(f=>`<p>${esc(f.name)} · ${Math.round(f.size/1024)} KB</p>`).join('');  
-function theme(v){let colors={green:['#07110d','#10231a','#e5f7ed','#36e58c'],blue:['#07101b','#10243a','#e5f0ff','#58aaff'],purple:['#10091a','#251438','#f3e9ff','#c084fc'],black:['#080808','#181818','#f5f5f5','#aaaaaa']};let c=colors[v];document.documentElement.style.setProperty('--bg',c[0]);document.documentElement.style.setProperty('--panel',c[1]);document.documentElement.style.setProperty('--fg',c[2]);document.documentElement.style.setProperty('--accent',c[3]);localStorage.theme=v}  
-function backup(){let d={notes,tasks,theme:localStorage.theme||'green'};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='ChueNge_Backup.json';a.click();URL.revokeObjectURL(a.href)}  
-function restore(f){if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.notes)||!Array.isArray(d.tasks))throw 0;notes=d.notes;tasks=d.tasks;localStorage.notes=JSON.stringify(notes);localStorage.tasks=JSON.stringify(tasks);theme(d.theme||'green');refresh();alert('Restore အောင်မြင်ပါပြီ')}catch(e){alert('Backup ဖိုင်မမှန်ပါ')}};r.readAsText(f)}  
-function calculate(){let s=document.getElementById('calcIn').value;if(!/^[0-9+\-*/().\s]+$/.test(s)){alert('ဂဏန်းနှင့် အခြေခံ operator များသာ');return}try{let v=Function('"use strict";return ('+s+')')();document.getElementById('calcOut').textContent=Number.isFinite(v)?v:'တွက်ချက်မှု မမှန်ပါ'}catch(e){document.getElementById('calcOut').textContent='တွက်ချက်မှု မမှန်ပါ'}}  
-let cards=[],flipped=[],matched=0;function newGame(){cards=['🍀','🌙','⭐','🌸','🍀','🌙','⭐','🌸'];cards.sort(()=>Math.random()-.5);flipped=[];matched=0;document.getElementById('gameMsg').textContent='အတွဲတူကတ် ရွေးပါ';drawGame()}function drawGame(){document.getElementById('tiles').innerHTML=cards.map((c,i)=>`<button class="tile" onclick="flip(${i})">${flipped.includes(i)||matchedCards.includes(i)?c:'❔'}</button>`).join('')}let matchedCards=[];function flip(i){if(flipped.includes(i)||matchedCards.includes(i)||flipped.length>=2)return;flipped.push(i);drawGame();if(flipped.length===2){if(cards[flipped[0]]===cards[flipped[1]]){matchedCards.push(...flipped);flipped=[];if(matchedCards.length===cards.length)document.getElementById('gameMsg').textContent='အောင်မြင်ပါပြီ 🌟';drawGame()}else setTimeout(()=>{flipped=[];drawGame()},700)}}newGame();  
-function setPin(){let v=document.getElementById('pin').value;if(!/^\d{4,8}$/.test(v)){alert('4 မှ 8 ဂဏန်း PIN ထည့်ပါ');return}localStorage.demoPin=v;alert('Demo PIN သတ်မှတ်ပါပြီ (လုံခြုံရေးအပြည့်အဝမဟုတ်)')}  
-function unlock(){let v=document.getElementById('pin').value;if(!localStorage.demoPin){alert('PIN အရင်သတ်မှတ်ပါ');return}if(v===localStorage.demoPin){document.getElementById('vaultArea').classList.remove('hide');alert('Demo Vault ဖွင့်ပါပြီ')}else alert('PIN မမှန်ပါ')}  
-function lockVault(){document.getElementById('vaultArea').classList.add('hide')}  
-document.getElementById('vaultFiles').onchange=e=>document.getElementById('vaultList').innerHTML=[...e.target.files].map(f=>`<p>${esc(f.name)} · <span class="danger">ရွေးထားသည့်စာရင်းသာ (အမှန်တကယ် private storage မဟုတ်)</span></p>`).join('');  
-document.getElementById('musicPick').onchange=e=>{let f=e.target.files[0];if(f)document.getElementById('audio').src=URL.createObjectURL(f)};  
-function sendChat(){let v=document.getElementById('chatIn').value.trim();if(!v)return;chatHistory.push(v);let box=document.getElementById('chatBox');box.innerHTML+=`<div class="bubble me">${esc(v)}</div><div class="bubble">ခြူးငယ် Offline Demo ပါ 🌿 ဒီအဖြေက အခြေခံ Demo ဖြစ်ပါတယ်။ တကယ့် AI အဖြစ် အသုံးပြုဖို့ API ချိတ်ဆက်မှုလိုပါတယ်။</div>`;document.getElementById('chatIn').value='';box.scrollTop=box.scrollHeight}  
-function newChat(){chatHistory=[];document.getElementById('chatBox').innerHTML=''}  
-if(localStorage.theme)theme(localStorage.theme);refresh();  
-</script></body></html>
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07110d">
+<title>ခြူးငယ်</title>
+<style>
+:root{
+ --bg:#07110d;--panel:#10231a;--panel2:#193629;
+ --fg:#e5f7ed;--muted:#9bb8a8;--accent:#36e58c;
+ --border:#294b39;--red:#ff6875;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+ font-family:system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--panel);
+ padding:17px;border-bottom:1px solid var(--border)}
+header h2{margin:0;color:var(--accent)}
+header small,.muted{color:var(--muted)}
+main{max-width:760px;margin:auto;padding:14px 14px 100px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;
+ display:flex;overflow-x:auto;background:var(--panel);
+ border-top:1px solid var(--border)}
+nav button{flex:1;min-width:68px;background:none;color:var(--muted);
+ border:0;border-radius:0;padding:11px 4px;font-size:11px}
+nav button.active{color:var(--accent);background:var(--panel2)}
+button{border:0;border-radius:10px;padding:11px 14px;
+ background:var(--accent);color:#062014;font-weight:700}
+button.secondary{background:var(--panel2);color:var(--fg)}
+button.danger{background:var(--red);color:#fff}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;
+ background:#091810;color:var(--fg);border:1px solid var(--border);
+ border-radius:10px;font:inherit}
+textarea{min-height:90px}
+.card{background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;padding:15px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{background:var(--panel);border:1px solid var(--border);
+ border-radius:14px;padding:15px;text-align:left;color:var(--fg)}
+.tile b{display:block;color:var(--accent);font-size:17px}
+.page{display:block}.hidden{display:none!important}
+.item{padding:12px 0;border-bottom:1px solid var(--border)}
+.item button{margin:3px}
+.bubble{background:var(--panel2);padding:12px;border-radius:13px;
+ margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{margin-left:25px;background:#174b32}
+.stat{font-size:27px;color:var(--accent);font-weight:800}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+ <h2>🌿 ခြူးငယ်</h2>
+ <small>Personal Assistant · Offline Edition</small>
+</header>
+
+<main>
+
+<section id="home" class="page">
+ <div class="card">
+  <h3>မင်္ဂလာပါ 🌱</h3>
+  <p>ခြူးငယ် App မှ ကြိုဆိုပါတယ်။</p>
+  <p id="today" class="muted"></p>
+ </div>
+ <div class="grid">
+  <div class="card"><div class="stat" id="noteCount">0</div><small>Notes</small></div>
+  <div class="card"><div class="stat" id="taskCount">0</div><small>Tasks</small></div>
+  <div class="card"><div class="stat" id="habitCount">0</div><small>Habits</small></div>
+  <div class="card"><div class="stat" id="doneCount">0</div><small>Completed</small></div>
+ </div>
+ <h3>Quick Access</h3>
+ <div class="grid">
+  <button class="tile" onclick="show('chat')">🌿 <b>Chue Nge AI</b><small>Offline Chat</small></button>
+  <button class="tile" onclick="show('vault')">🔐 <b>Private Vault</b><small>Private files</small></button>
+  <button class="tile" onclick="show('notes')">📝 <b>Notes</b><small>Write & save</small></button>
+  <button class="tile" onclick="show('planner')">📅 <b>Planner</b><small>Daily tasks</small></button>
+ </div>
+</section>
+
+<section id="chat" class="page hidden">
+ <h3>🌿 Chue Nge AI</h3>
+ <p class="muted">Offline assistant · ကိုယ်တိုင်သင်ပေးနိုင်သည်</p>
+ <div id="chatBox" class="card"></div>
+ <input id="chatInput" placeholder="မေးခွန်းရေးပါ..."
+  onkeydown="if(event.key==='Enter')sendChat()">
+ <div class="row">
+  <button onclick="sendChat()">ပို့မယ်</button>
+  <button class="secondary" onclick="clearChat()">Chat ရှင်းမယ်</button>
+ </div>
+ <div class="card">
+  <b>AI ကို သင်ပေးရန်</b>
+  <p class="muted">သင်ပေး: မေးခွန်း | အဖြေ</p>
+  <p class="muted">သင်ထားတာပြ — သင်ထားတဲ့အချက်တွေကို ကြည့်ရန်</p>
+ </div>
+</section>
+
+<section id="notes" class="page hidden">
+ <h3>📝 Notes</h3>
+ <input id="noteTitle" placeholder="ခေါင်းစဉ်">
+ <textarea id="noteBody" placeholder="မှတ်စုရေးပါ..."></textarea>
+ <button onclick="addNote()">သိမ်းမယ်</button>
+ <input id="noteSearch" placeholder="ရှာဖွေရန်..." oninput="renderNotes()">
+ <div id="notesList"></div>
+</section>
+
+<section id="planner" class="page hidden">
+ <h3>📅 Planner</h3>
+ <input id="taskName" placeholder="လုပ်စရာရေးပါ">
+ <input id="taskDate" type="date">
+ <select id="taskPriority">
+  <option>ပုံမှန်</option>
+  <option>အရေးကြီး</option>
+  <option>အလွန်အရေးကြီး</option>
+ </select>
+ <button onclick="addTask()">အစီအစဉ်သိမ်းမယ်</button>
+ <div id="taskList"></div>
+</section>
+
+<section id="habits" class="page hidden">
+ <h3>🌱 Habit Tracker</h3>
+ <input id="habitName" placeholder="နေ့စဉ်လုပ်ချင်တဲ့အရာ">
+ <button onclick="addHabit()">ထည့်မယ်</button>
+ <div id="habitList"></div>
+</section>
+
+<section id="calendar" class="page hidden">
+ <h3>🗓️ Calendar</h3>
+ <input type="date" id="calendarDate">
+ <div class="card" id="calendarInfo">ရက်စွဲရွေးပါ။</div>
+</section>
+
+<section id="vault" class="page hidden">
+ <h3>🔐 Private Vault</h3>
+ <div class="card">
+  <b>အရေးကြီးသော လုံခြုံရေးအသိပေးချက်</b>
+  <p class="muted">ဒီ HTML Version မှာ Vault UI သာ ပါဝင်ပါတယ်။ ဖိုင်တွေကို Gallery ကနေ ဖျောက်ခြင်း၊ Encryption လုပ်ခြင်း မပြီးသေးပါ။ မူရင်းဓာတ်ပုံနဲ့ Video တွေကို မဖျက်ပါနဲ့။</p>
+ </div>
+ <div class="card">
+  <p>Private Vault အတွက် Android Private Storage နဲ့ Encryption ချိတ်ဆက်ရန် လိုအပ်ပါတယ်။</p>
+  <p class="muted">PIN ထည့်ထားရုံနဲ့ ဖိုင်လုံခြုံပြီလို့ မယူဆပါနဲ့။</p>
+ </div>
+</section>
+
+<section id="calculator" class="page hidden">
+ <h3>🧮 Calculator</h3>
+ <input id="calcInput" placeholder="ဥပမာ 25+35">
+ <button onclick="calculate()">တွက်မယ်</button>
+ <div id="calcResult" class="card">ရလဒ်</div>
+</section>
+
+<section id="game" class="page hidden">
+ <h3>🎮 Memory Match</h3>
+ <p>တူညီတဲ့ Emoji နှစ်ခုကို ရှာပါ။</p>
+ <div id="gameBoard" class="grid"></div>
+ <button onclick="newGame()">ပြန်စမယ်</button>
+ <p id="gameScore"></p>
+</section>
+
+<section id="backup" class="page hidden">
+ <h3>💾 Backup & Restore</h3>
+ <button onclick="exportData()">Backup ထုတ်မယ်</button>
+ <input type="file" id="backupFile" accept=".json">
+ <button onclick="importData()">Restore လုပ်မယ်</button>
+ <p class="muted">Backup ဖိုင်ကို ကိုယ်ပိုင်လုံခြုံတဲ့နေရာမှာ သိမ်းထားပါ။ Vault ဖိုင်များကို ဒီ Backup ထဲ မထည့်ထားပါ။</p>
+</section>
+
+<section id="settings" class="page hidden">
+ <h3>⚙️ Settings</h3>
+ <div class="card">
+  <label>Theme</label>
+  <select id="theme" onchange="changeTheme()">
+   <option value="green">Dark Green</option>
+   <option value="blue">Dark Blue</option>
+   <option value="purple">Dark Purple</option>
+  </select>
+ </div>
+ <div class="card">
+  <button onclick="showLearned()">AI သင်ခန်းစာများ</button>
+  <div id="learnedList"></div>
+ </div>
+ <div class="card">
+  <button class="danger" onclick="resetData()">App Data အားလုံးဖျက်ရန်</button>
+  <p class="muted">ဖျက်ပြီးပါက ပြန်ယူမရနိုင်ပါ။ Backup အရင်လုပ်ပါ။</p>
+ </div>
+</section>
+
+</main>
+
+<nav>
+ <button class="active" onclick="show('home',this)">🏠<br>Home</button>
+ <button onclick="show('chat',this)">🤖<br>AI</button>
+ <button onclick="show('notes',this)">📝<br>Notes</button>
+ <button onclick="show('planner',this)">📅<br>Planner</button>
+ <button onclick="show('habits',this)">🌱<br>Habits</button>
+ <button onclick="show('settings',this)">⚙️<br>Settings</button>
+</nav>
+
+<script>
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+let notes=load('cn_notes',[]);
+let tasks=load('cn_tasks',[]);
+let habits=load('cn_habits',[]);
+let learned=load('cn_learned',{});
+let history=load('cn_history',[]);
+
+function show(id,btn){
+ document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ refresh();
+}
+function refresh(){
+ document.getElementById('noteCount').textContent=notes.length;
+ document.getElementById('taskCount').textContent=tasks.length;
+ document.getElementById('habitCount').textContent=habits.length;
+ document.getElementById('doneCount').textContent=tasks.filter(x=>x.done).length;
+ renderNotes();renderTasks();renderHabits();
+}
+function addNote(){
+ let title=document.getElementById('noteTitle').value.trim();
+ let body=document.getElementById('noteBody').value.trim();
+ if(!title&&!body)return alert('မှတ်စုရေးပေးပါ။');
+ notes.unshift({id:Date.now(),title,body,date:new Date().toLocaleString()});
+ save('cn_notes',notes);
+ document.getElementById('noteTitle').value='';
+ document.getElementById('noteBody').value='';
+ refresh();
+}
+function renderNotes(){
+ let box=document.getElementById('notesList');if(!box)return;
+ box.innerHTML='';
+ let s=(document.getElementById('noteSearch')?.value||'').toLowerCase();
+ notes.filter(n=>(n.title+n.body).toLowerCase().includes(s)).forEach(n=>{
+  let d=document.createElement('div');d.className='card';
+  let h=document.createElement('b');h.textContent=n.title||'ခေါင်းစဉ်မရှိ';
+  let p=document.createElement('p');p.textContent=n.body;
+  let date=document.createElement('small');date.textContent=n.date;
+  let del=document.createElement('button');del.className='danger';del.textContent='ဖျက်';
+  del.onclick=()=>{notes=notes.filter(x=>x.id!==n.id);save('cn_notes',notes);refresh()};
+  d.append(h,p,date,document.createElement('br'),del);box.append(d);
+ });
+}
+function addTask(){
+ let name=document.getElementById('taskName').value.trim();if(!name)return;
+ tasks.push({id:Date.now(),name,date:document.getElementById('taskDate').value,
+ priority:document.getElementById('taskPriority').value,done:false});
+ save('cn_tasks',tasks);document.getElementById('taskName').value='';refresh();
+}
+function renderTasks(){
+ let box=document.getElementById('taskList');if(!box)return;box.innerHTML='';
+ tasks.forEach(t=>{
+  let d=document.createElement('div');d.className='item';
+  let p=document.createElement('p');
+  p.textContent=(t.done?'✓ ':'')+t.name+' · '+t.priority+' · '+(t.date||'ရက်မသတ်မှတ်');
+  let done=document.createElement('button');done.textContent=t.done?'ပြန်လုပ်မယ်':'ပြီးပြီ';
+  done.onclick=()=>{t.done=!t.done;save('cn_tasks',tasks);refresh()};
+  let del=document.createElement('button');del.className='danger';del.textContent='ဖျက်';
+  del.onclick=()=>{tasks=tasks.filter(x=>x.id!==t.id);save('cn_tasks',tasks);refresh()};
+  d.append(p,done,del);box.append(d);
+ });
+}
+function addHabit(){
+ let name=document.getElementById('habitName').value.trim();if(!name)return;
+ habits.push({id:Date.now(),name,done:false});
+ save('cn_habits',habits);document.getElementById('habitName').value='';refresh();
+}
+function renderHabits(){
+ let box=document.getElementById('habitList');if(!box)return;box.innerHTML='';
+ habits.forEach(h=>{
+  let d=document.createElement('div');d.className='item';
+  let p=document.createElement('span');p.textContent=(h.done?'✓ ':'')+h.name;
+  let b=document.createElement('button');b.textContent=h.done?'ပြန်လုပ်':'ပြီးပြီ';
+  b.onclick=()=>{h.done=!h.done;save('cn_habits',habits);refresh()};
+  let del=document.createElement('button');del.className='danger';del.textContent='ဖျက်';
+  del.onclick=()=>{habits=habits.filter(x=>x.id!==h.id);save('cn_habits',habits);refresh()};
+  d.append(p,b,del);box.append(d);
+ });
+}
+function addMessage(text,cls){
+ let d=document.createElement('div');d.className='bubble '+(cls||'');
+ d.textContent=text;document.getElementById('chatBox').append(d);
+}
+function sendChat(){
+ let input=document.getElementById('chatInput');
+ let v=input.value.trim();if(!v)return;
+ let q=v.toLowerCase().normalize('NFC'),a='';
+ if(q.startsWith('သင်ပေး:')){
+  let data=v.substring(6).split('|');
+  let key=(data[0]||'').trim().toLowerCase();
+  let reply=data.slice(1).join('|').trim();
+  if(key&&reply){learned[key]=reply;save('cn_learned',learned);a='သင်ယူပြီးပါပြီ။ 🌱'}
+  else a='သင်ပေး: မေးခွန်း | အဖြေ လို့ရေးပါ။';
+ }
+ else if(learned[q])a=learned[q];
+ else if(/မင်္ဂလာပါ|ဟယ်လို|hello|^hi$/.test(q))a='မင်္ဂလာပါ။ 🌿 Chue Nge AI ပါ။ ဘာကူညီပေးရမလဲ။';
+ else if(/နာမည်|ဘယ်သူလဲ/.test(q))a='ကျွန်မက ခြူးငယ် App ထဲက Chue Nge AI ပါ။ 💚';
+ else if(/နေကောင်း/.test(q))a='အဆင်ပြေပါတယ်။ မင်းရော ဘယ်လိုနေလဲ။ 😊';
+ else if(/အချိန်|နာရီ/.test(q))a='အခုအချိန် '+new Date().toLocaleTimeString();
+ else if(/နေ့စွဲ|ဒီနေ့ဘယ်နေ့/.test(q))a='ဒီနေ့ '+new Date().toLocaleDateString();
+ else if(/မှတ်စု/.test(q))a='မှတ်စု '+notes.length+' ခု ရှိပါတယ်။';
+ else if(/လုပ်စရာ|planner/.test(q))a='လုပ်စရာ '+tasks.length+' ခု ရှိပါတယ်။';
+ else if(/သင်ထားတာပြ/.test(q))a=Object.keys(learned).join('\n')||'သင်ပေးထားတာ မရှိသေးပါ။';
+ else if(/ကျေးဇူး|thanks/.test(q))a='ရပါတယ်။ ကူညီပေးရတာ ဝမ်းသာပါတယ်။ 🌸';
+ else if(/ပျင်း/.test(q))a='Memory Game လေး ကစားကြည့်ပါလား။ 🎮';
+ else if(/ကူညီ|help/.test(q))a='သင်ပေး: မေးခွန်း | အဖြေ လို့ရေးပြီး သင်ပေးနိုင်ပါတယ်။';
+ else a='ဒီမေးခွန်းကို မသိသေးပါဘူး။ သင်ပေးချင်ရင် — သင်ပေး: '+v+' | အဖြေ';
+ addMessage(v,'me');addMessage('🌿 Chue Nge AI\n'+a);
+ history.push({q:v,a});save('cn_history',history);
+ input.value='';document.getElementById('chatBox').scrollTop=999999;
+}
+function clearChat(){
+ if(confirm('Chat မှတ်တမ်းဖျက်မလား?')){
+ history=[];save('cn_history',history);
+ document.getElementById('chatBox').innerHTML='';
+ }
+}
+function showLearned(){
+ let box=document.getElementById('learnedList');box.innerHTML='';
+ Object.entries(learned).forEach(([q,a])=>{
+  let d=document.createElement('div');d.className='item';
+  let p=document.createElement('p');p.textContent=q+' → '+a;
+  let b=document.createElement('button');b.className='danger';b.textContent='ဖျက်';
+  b.onclick=()=>{delete learned[q];save('cn_learned',learned);showLearned()};
+  d.append(p,b);box.append(d);
+ });
+}
+function calculate(){
+ let s=document.getElementById('calcInput').value.trim();
+ if(!/^[0-9+\-*/(). %]+$/.test(s))return alert('ဂဏန်းနဲ့ သင်္ချာသင်္ကေတပဲ ထည့်ပါ။');
+ try{
+  let result=Function('"use strict";return ('+s+')')();
+  if(!Number.isFinite(result))throw Error();
+  document.getElementById('calcResult').textContent='ရလဒ်: '+result;
+ }catch(e){document.getElementById('calcResult').textContent='တွက်ချက်လို့မရပါ။'}
+}
+function exportData(){
+ let data={notes,tasks,habits,learned,history};
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ let url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ChueNge-Backup.json';a.click();
+ URL.revokeObjectURL(url);
+}
+function importData(){
+ let file=document.getElementById('backupFile').files[0];if(!file)return alert('Backup ဖိုင်ရွေးပါ။');
+ let reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   let d=JSON.parse(reader.result);
+   if(!d||typeof d!=='object')throw Error();
+   notes=Array.isArray(d.notes)?d.notes:[];
+   tasks=Array.isArray(d.tasks)?d.tasks:[];
+   habits=Array.isArray(d.habits)?d.habits:[];
+   learned=d.learned&&typeof d.learned==='object'?d.learned:{};
+   history=Array.isArray(d.history)?d.history:[];
+   save('cn_notes',notes);save('cn_tasks',tasks);
+   save('cn_habits',habits);save('cn_learned',learned);
+   save('cn_history',history);refresh();alert('Restore အောင်မြင်ပါပြီ။');
+  }catch(e){alert('Backup ဖိုင်မှားနေပါတယ်။')}
+ };
+ reader.readAsText(file);
+}
+function changeTheme(){
+ let themes={
+ green:['#07110d','#10231a','#e5f7ed','#36e58c'],
+ blue:['#07101b','#10243a','#e5f1ff','#48a9ff'],
+ purple:['#120b1c','#29173a','#f4eaff','#c18aff']
+ };
+ let t=themes[document.getElementById('theme').value];
+ document.documentElement.style.setProperty('--bg',t[0]);
+ document.documentElement.style.setProperty('--panel',t[1]);
+ document.documentElement.style.setProperty('--fg',t[2]);
+ document.documentElement.style.setProperty('--accent',t[3]);
+ localStorage.setItem('cn_theme',document.getElementById('theme').value);
+}
+function resetData(){
+ if(!confirm('App data အားလုံးဖျက်မှာ သေချာလား?'))return;
+ ['cn_notes','cn_tasks','cn_habits','cn_learned','cn_history'].forEach(k=>localStorage.removeItem(k));
+ location.reload();
+}
+let cards=[],first=null,locked=false,matches=0;
+function newGame(){
+ let icons=['🌸','🌿','⭐','🌙','🍀','💎','🌻','🦋'];
+ cards=[...icons,...icons].sort(()=>Math.random()-.5);
+ first=null;locked=false;matches=0;
+ document.getElementById('gameScore').textContent='တူညီသောအတွဲ: 0 / 8';
+ let board=document.getElementById('gameBoard');board.innerHTML='';
+ cards.forEach((v)=>{
+  let b=document.createElement('button');b.className='secondary';
+  b.textContent='❔';b.style.minHeight='65px';
+  b.onclick=()=>{
+   if(locked||b.dataset.done||b===first?.b)return;
+   b.textContent=v;
+   if(!first)first={b,v};
+   else{
+    if(first.v===v){
+     first.b.dataset.done='1';b.dataset.done='1';first=null;
+     matches++;document.getElementById('gameScore').textContent='တူညီသောအတွဲ: '+matches+' / 8';
+    }else{
+     let old=first.b;first=null;locked=true;
+     setTimeout(()=>{old.textContent='❔';b.textContent='❔';locked=false},750);
+    }
+   }
+  };
+  board.append(b);
+ });
+}
+document.getElementById('today').textContent=new Date().toLocaleDateString();
+document.getElementById('calendarDate').addEventListener('change',e=>{
+ let date=e.target.value;
+ let found=tasks.filter(t=>t.date===date);
+ let info=document.getElementById('calendarInfo');
+ info.textContent=found.length?found.map(t=>t.name+' · '+t.priority).join('\n'):'အစီအစဉ်မရှိသေးပါ။';
+ info.style.whiteSpace='pre-wrap';
+});
+let savedTheme=localStorage.getItem('cn_theme');
+if(savedTheme){document.getElementById('theme').value=savedTheme;changeTheme()}
+refresh();newGame();
+</script>
+</body>
+</html>
